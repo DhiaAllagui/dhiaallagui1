@@ -38,10 +38,10 @@ pipeline {
         stage('SonarQube') {
             steps {
                 // 'SonarQube' = server name in Manage Jenkins -> System -> SonarQube servers.
-                // It injects the server URL and the token (credential 'sonarqube-token').
+                // It injects the server URL and the token (credential 'sonarqube-token') as SONAR_AUTH_TOKEN.
                 withSonarQubeEnv('SonarQube') {
                     dir('backend') {
-                        sh 'mvn -B sonar:sonar'
+                        sh 'mvn -B sonar:sonar -Dsonar.token=$SONAR_AUTH_TOKEN'
                     }
                 }
             }
