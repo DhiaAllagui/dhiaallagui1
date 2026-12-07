@@ -24,7 +24,7 @@ pipeline {
             steps {
                 // 'github-creds' = ID of the credential in Manage Jenkins -> Credentials
                 git branch: 'main',
-                    url: 'https://github.com/DhiaAllagui/dhiaallagui.git',
+                    url: 'https://github.com/DhiaAllagui/dhiaallagui1.git',
                     credentialsId: 'github-creds'
             }
         }

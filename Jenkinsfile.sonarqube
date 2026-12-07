@@ -1,0 +1,68 @@
+// Atelier 6 - Pipeline-SonarQube
+// Paste into the job's "Pipeline script" box (or use "Pipeline script from SCM" with this file).
+pipeline {
+    agent any
+
+    // Names must match Manage Jenkins -> Tools
+    tools {
+        jdk 'JAVA_HOME'
+        maven 'M2_HOME'
+    }
+
+    stages {
+        stage('GIT') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/DhiaAllagui/dhiaallagui1.git',
+                    credentialsId: 'github-creds'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                dir('backend') {
+                    sh 'mvn -B clean compile'
+                }
+            }
+        }
+
+        stage('Tests') {
+            steps {
+                dir('backend') {
+                    // Unit tests (H2 in-memory DB) + JaCoCo coverage report for SonarQube
+                    sh 'mvn -B test'
+                }
+            }
+        }
+
+        stage('SonarQube') {
+            steps {
+                // 'SonarQube' = server name in Manage Jenkins -> System -> SonarQube servers.
+                // It injects the server URL and the token (credential 'sonarqube-token').
+                withSonarQubeEnv('SonarQube') {
+                    dir('backend') {
+                        sh 'mvn -B sonar:sonar'
+                    }
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                // Waits for SonarQube's webhook; stops the pipeline if the gate fails
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
+        stage('Package') {
+            steps {
+                dir('backend') {
+                    sh 'mvn -B package -DskipTests'
+                }
+                archiveArtifacts artifacts: 'backend/target/*.jar', fingerprint: true
+            }
+        }
+    }
+}

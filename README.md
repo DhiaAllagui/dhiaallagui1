@@ -267,3 +267,16 @@ docker compose up -d      # lancer les 3 services
 docker compose logs -f    # suivre les logs
 docker compose down       # arrêter et supprimer les conteneurs (les données MySQL restent dans le volume)
 ```
+
+---
+
+## 🔍 Analyse SonarQube (Atelier 6)
+
+Job Jenkins **Pipeline-SonarQube** (script : `Jenkinsfile.sonarqube`) :
+
+```
+GIT → Build (mvn clean compile) → Tests (mvn test + JaCoCo) → SonarQube (mvn sonar:sonar) → Quality Gate → Package (mvn package -DskipTests)
+```
+
+- `pom.xml` contient `sonar.host.url`, `sonar.projectKey`, le plugin `sonar-maven-plugin` et JaCoCo (couverture).
+- Le token SonarQube n'est **pas** dans le dépôt : il est stocké dans Jenkins (credential `sonarqube-token`) et injecté par `withSonarQubeEnv('SonarQube')`.
